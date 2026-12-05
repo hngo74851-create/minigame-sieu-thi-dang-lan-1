@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Quản trị hệ thống — Siêu thị Đăng</title>
+  <link rel="icon" type="image/webp" href="assets/logo.webp">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-body">
+  <!-- ADMIN LOGIN SCREEN -->
+  <main class="admin-login-shell" id="adminLoginShell">
+    <section class="admin-login-card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+        <img class="brand-logo" src="assets/logo.webp" alt="Logo Siêu thị Đăng">
+        <div>
+          <strong class="brand-title" style="display:block;">Siêu thị ĐĂNG</strong>
+          <span class="brand-slogan">Shop Đăng gì cũng có · Quản trị hệ thống</span>
+        </div>
+      </div>
+
+      <div style="margin-bottom:14px;">
+        <span class="conn-pill warn" id="loginConnPill">Đang kiểm tra kết nối Supabase…</span>
+      </div>
+
+      <h1 style="margin:0 0 6px;font-size:22px;font-weight:900;color:var(--navy);">Đăng nhập quản trị viên</h1>
+      <p style="margin:0 0 18px;font-size:13.5px;color:var(--muted);">
+        Sử dụng tài khoản Supabase Auth được cấp quyền trong bảng <code>shd_admins</code>.
+      </p>
+
+      <form id="adminLoginForm" novalidate>
+        <div class="input-group">
+          <label for="adminEmail">Email quản trị</label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">✉️</span>
+            <input id="adminEmail" type="email" required autocomplete="username" placeholder="Nhập email quản trị">
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="adminPassword">Mật khẩu</label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">🔒</span>
+            <input id="adminPassword" type="password" required autocomplete="current-password" placeholder="Nhập mật khẩu quản trị">
+            <button class="pin-toggle-btn" id="toggleAdminPwd" type="button" aria-label="Hiện hoặc ẩn mật khẩu">👁</button>
+          </div>
+        </div>
+
+        <button class="btn btn-red btn-lg btn-wide" id="adminLoginBtn" type="submit">Đăng nhập quản trị ›</button>
+        <div class="status-msg" id="authStatus" role="status" aria-live="polite"></div>
+      </form>
+
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
+        <a href="index.html" style="font-weight:700;color:var(--gold-deep);">← Về trang khách hàng</a>
+        <span style="color:var(--muted);">Bảo mật Supabase Auth + RLS</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ADMIN DASHBOARD SHELL -->
+  <div class="admin-layout" id="dashboardShell" hidden>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="admin-sidebar" id="adminSidebar" aria-label="Menu quản trị">
+      <a class="brand" href="#overview" data-view-link="overview">
+        <img class="brand-logo" src="assets/logo.webp" alt="Logo Siêu thị Đăng">
+        <span class="brand-text">
+          <span class="brand-title">Siêu thị ĐĂNG</span>
+          <span class="brand-slogan">Shop Đăng gì cũng có</span>
+        </span>
+      </a>
+
+      <div>
+        <div class="sidebar-nav">
+          <button class="sidebar-btn active" type="button" data-view="overview">🏠 Tổng quan</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="sidebar-group-title">Khách hàng &amp; Phiếu</div>
+        <div class="sidebar-nav">
+          <button class="sidebar-btn" type="button" data-view="customers">👥 Quản lý khách hàng</button>
+          <button class="sidebar-btn" type="button" data-view="tickets">🎟 Phiếu khách hàng</button>
+          <button class="sidebar-btn" type="button" data-view="pins">🔐 Mã bảo mật (PIN)</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="sidebar-group-title">Trò chơi &amp; Kết quả</div>
+        <div class="sidebar-nav">
+          <button class="sidebar-btn" type="button" data-view="history">🎮 Lịch sử trò chơi</button>
+          <button class="sidebar-btn" type="button" data-view="deliveries">🎁 Lịch sử trúng thưởng</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="sidebar-group-title">Cấu hình hệ thống</div>
+        <div class="sidebar-nav">
+          <button class="sidebar-btn" type="button" data-view="settings">⚙ Cài đặt phần thưởng</button>
+        </div>
+      </div>
+
+      <div style="margin-top:auto;">
+        <div class="sidebar-group-title">Dữ liệu &amp; Tiện ích</div>
+        <div class="sidebar-nav">
+          <button class="sidebar-btn" id="sidebarExportBtn" type="button">📥 Xuất kết quả (CSV)</button>
+          <button class="sidebar-btn" id="sidebarSyncBtn" type="button">↻ Đồng bộ dữ liệu</button>
+          <a class="sidebar-btn" href="index.html" target="_blank" rel="noopener">↗ Trang khách hàng</a>
+          <button class="sidebar-btn" id="logoutBtn" type="button" style="color:var(--red-deep);">⎋ Đăng xuất</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="admin-main">
+      <!-- TOPBAR -->
+      <header class="admin-topbar">
+        <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
+          <button class="mobile-menu-btn" id="sidebarToggleBtn" type="button" aria-label="Mở menu quản trị">☰</button>
+          <div class="admin-search-box">
+            <span aria-hidden="true">🔍</span>
+            <input id="globalSearchInput" type="search" placeholder="Tìm khách hàng, mã phiếu SD-...">
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="conn-pill warn" id="topSyncPill">Đang đồng bộ…</span>
+          <button class="btn btn-outline btn-sm" id="pendingNotifyBtn" type="button" title="Quà chờ trao">
+            🔔 <span id="pendingGiftCount">0</span> chờ trao
+          </button>
+          <span class="conn-pill desktop-only" id="adminIdentityPill">Quản trị viên</span>
+        </div>
+      </header>
+
+      <div class="admin-content">
+        <div class="alert-banner info" id="adminAlert" hidden></div>
+
+        <!-- WELCOME BANNER -->
+        <section class="admin-welcome">
+          <div>
+            <h1>Xin chào, Quản trị viên 👋</h1>
+            <p>Hệ thống quản trị mini game &amp; phiếu khách hàng của Siêu thị Đăng · <strong id="lastSyncText">Đang tải…</strong></p>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-gold btn-sm" id="openCreateTicketBtn" type="button">＋ Tạo phiếu mới</button>
+            <button class="btn btn-outline btn-sm" id="refreshBtn" type="button">↻ Làm mới</button>
+          </div>
+        </section>
+
+        <!-- 4 REAL KPI CARDS -->
+        <section class="kpi-grid" aria-label="Thống kê tổng quan">
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-icon--gold" aria-hidden="true">👥</div>
+            <div>
+              <span class="kpi-label">Tổng số phiếu đã cấp</span>
+              <strong class="kpi-value" id="kpiTickets">0</strong>
+              <span class="kpi-sub" id="kpiCustomersSub">0 khách hàng</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-icon--red" aria-hidden="true">🎟</div>
+            <div>
+              <span class="kpi-label">Phiếu đang hoạt động</span>
+              <strong class="kpi-value" id="kpiActive">0</strong>
+              <span class="kpi-sub" id="kpiPlaysLeftSub">0 lượt còn lại</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-icon--blue" aria-hidden="true">🎮</div>
+            <div>
+              <span class="kpi-label">Lượt chơi hôm nay</span>
+              <strong class="kpi-value" id="kpiTodayPlays">0</strong>
+              <span class="kpi-sub" id="kpiTotalPlaysSub">Tổng 0 lượt</span>
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-icon--green" aria-hidden="true">🎁</div>
+            <div>
+              <span class="kpi-label">Quà chờ trao / Đã trúng</span>
+              <strong class="kpi-value" id="kpiPendingGifts">0</strong>
+              <span class="kpi-sub" id="kpiTotalGiftsSub">0 lượt trúng quà</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: OVERVIEW -->
+        <section id="view-overview" class="admin-view">
+          <div class="admin-split">
+            <!-- Left Main Column -->
+            <div style="display:grid;gap:18px;">
+              <div class="admin-card">
+                <div class="admin-card-head">
+                  <h2>🎟 Quản lý phiếu khách hàng</h2>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button class="btn btn-outline btn-sm" id="exportTicketsCsvBtn" type="button">📥 Xuất phiếu (CSV)</button>
+                    <button class="btn btn-gold btn-sm" id="overviewCreateBtn" type="button">＋ Tạo phiếu mới</button>
+                  </div>
+                </div>
+
+                <div class="admin-filters">
+                  <select id="ticketStatusFilter" aria-label="Lọc theo trạng thái">
+                    <option value="all">Tất cả trạng thái</option>
+                    <option value="active">Đang hoạt động</option>
+                    <option value="used">Đã sử dụng</option>
+                    <option value="revoked">Đã thu hồi</option>
+                  </select>
+                  <input id="ticketFromDate" type="date" aria-label="Từ ngày">
+                  <input id="ticketToDate" type="date" aria-label="Đến ngày">
+                  <select id="ticketPageSize" aria-label="Số dòng mỗi trang">
+                    <option value="10">10 dòng / trang</option>
+                    <option value="25">25 dòng / trang</option>
+                    <option value="50">50 dòng / trang</option>
+                  </select>
+                </div>
+
+                <div class="table-scroll">
+                  <table class="admin-table">
+                    <thead>
+                      <tr>
+                        <th>STT</th>
+                        <th>Khách hàng</th>
+                        <th>Mã phiếu</th>
+                        <th>PIN</th>
+                        <th>Lượt còn lại</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tạo</th>
+                        <th>Thao tác</th>
+                      </tr>
+                    </thead>
+                    <tbody id="overviewTicketRows"></tbody>
+                  </table>
+                </div>
+                <div class="pagination-bar" id="ticketPagination"></div>
+              </div>
+
+              <div class="admin-bottom-split">
+                <div class="admin-card">
+                  <div class="admin-card-head">
+                    <h2>🎮 Lịch sử trò chơi gần đây</h2>
+                    <button class="btn btn-outline btn-sm" type="button" data-jump-view="history">Xem tất cả ›</button>
+                  </div>
+                  <div class="table-scroll">
+                    <table class="admin-table">
+                      <thead>
+                        <tr>
+                          <th>Thời gian</th>
+                          <th>Khách hàng</th>
+                          <th>Trò chơi</th>
+                          <th>Kết quả</th>
+                        </tr>
+                      </thead>
+                      <tbody id="recentPlayRows"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="admin-card">
+                  <div class="admin-card-head">
+                    <h2>🎁 Lịch sử giao thưởng</h2>
+                    <button class="btn btn-outline btn-sm" type="button" data-jump-view="deliveries">Xem tất cả ›</button>
+                  </div>
+                  <div class="table-scroll">
+                    <table class="admin-table">
+                      <thead>
+                        <tr>
+                          <th>Thời gian</th>
+                          <th>Khách hàng</th>
+                          <th>Phần thưởng</th>
+                          <th>Trạng thái</th>
+                        </tr>
+                      </thead>
+                      <tbody id="recentGiftRows"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Status Column -->
+            <aside style="display:grid;gap:18px;">
+              <div class="admin-card">
+                <div class="admin-card-head">
+                  <h2>🔄 Trạng thái đồng bộ</h2>
+                  <button class="btn btn-outline btn-sm" id="syncCardBtn" type="button" aria-label="Đồng bộ lại">↻</button>
+                </div>
+                <div class="sync-row">
+                  <strong>Supabase</strong>
+                  <span class="badge badge-green" id="syncDbBadge">Đang kết nối</span>
+                </div>
+                <div class="sync-row">
+                  <span>Đồng bộ phiếu khách</span>
+                  <strong id="syncTicketsTime">—</strong>
+                </div>
+                <div class="sync-row">
+                  <span>Đồng bộ kết quả chơi</span>
+                  <strong id="syncResultsTime">—</strong>
+                </div>
+                <div class="sync-row">
+                  <span>Kênh đồng bộ</span>
+                  <strong id="syncChannelMode">Đang khởi tạo</strong>
+                </div>
+              </div>
+
+              <div class="admin-card">
+                <div class="admin-card-head">
+                  <h2>🏆 Cấu hình phần thưởng</h2>
+                  <button class="btn btn-outline btn-sm" type="button" data-jump-view="settings">Chỉnh sửa ›</button>
+                </div>
+                <div id="prizeSummaryList"></div>
+              </div>
+
+              <div class="admin-card">
+                <div class="admin-card-head">
+                  <h2>📢 Lưu ý hệ thống</h2>
+                </div>
+                <div id="systemNoticesList" style="display:grid;gap:10px;font-size:13px;color:#3a4559;"></div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <!-- VIEW: CUSTOMERS -->
+        <section id="view-customers" class="admin-view" hidden>
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <h2>👥 Danh sách khách hàng</h2>
+              <button class="btn btn-gold btn-sm" id="customersCreateBtn" type="button">＋ Cấp phiếu cho khách</button>
+            </div>
+            <div class="table-scroll">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Khách hàng</th>
+                    <th>Số phiếu đã nhận</th>
+                    <th>Lượt còn lại</th>
+                    <th>Lượt đã chơi</th>
+                    <th>Quà trúng / Chờ trao</th>
+                    <th>Hoạt động gần nhất</th>
+                  </tr>
+                </thead>
+                <tbody id="customerSummaryRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: TICKETS (DEDICATED) -->
+        <section id="view-tickets" class="admin-view" hidden>
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <h2>🎟 Toàn bộ phiếu khách hàng</h2>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" id="ticketsExportBtn" type="button">📥 Xuất CSV</button>
+                <button class="btn btn-gold btn-sm" id="ticketsCreateBtn" type="button">＋ Tạo phiếu mới</button>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>STT</th>
+                    <th>Khách hàng</th>
+                    <th>Mã phiếu</th>
+                    <th>Ghi chú</th>
+                    <th>Lượt còn lại</th>
+                    <th>Trạng thái</th>
+                    <th>Ngày tạo</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="fullTicketRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: PINS -->
+        <section id="view-pins" class="admin-view" hidden>
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <h2>🔐 Quản lý mã bảo mật (PIN)</h2>
+              <span class="badge badge-amber">Mặc định ẩn PIN — chỉ bấm hiện khi cần hỗ trợ khách</span>
+            </div>
+            <div class="table-scroll">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Mã phiếu</th>
+                    <th>Khách hàng</th>
+                    <th>Mã PIN</th>
+                    <th>Số lần nhập sai</th>
+                    <th>Trạng thái khóa</th>
+                    <th>Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="pinRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: HISTORY -->
+        <section id="view-history" class="admin-view" hidden>
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <h2>🎮 Lịch sử trò chơi</h2>
+              <button class="btn btn-outline btn-sm" id="historyExportBtn" type="button">📥 Xuất CSV</button>
+            </div>
+            <div class="admin-filters">
+              <select id="historyGameFilter" aria-label="Lọc theo trò chơi">
+                <option value="all">Tất cả 5 trò chơi</option>
+                <option value="wheel">🎡 Vòng quay may mắn</option>
+                <option value="draw">🎁 Bốc thăm may mắn</option>
+                <option value="sticks">🥢 Rút đũa may mắn</option>
+                <option value="duck">🦆 Đua vịt</option>
+                <option value="horse">🐎 Đua ngựa</option>
+              </select>
+            </div>
+            <div class="table-scroll">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Thời gian</th>
+                    <th>Khách hàng</th>
+                    <th>Mã phiếu</th>
+                    <th>Trò chơi</th>
+                    <th>Phần thưởng</th>
+                    <th>Trạng thái</th>
+                  </tr>
+                </thead>
+                <tbody id="historyRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: DELIVERIES -->
+        <section id="view-deliveries" class="admin-view" hidden>
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <h2>🎁 Quản lý giao thưởng</h2>
+              <button class="btn btn-outline btn-sm" id="deliveryExportBtn" type="button">📥 Xuất CSV</button>
+            </div>
+            <div class="admin-filters">
+              <select id="deliveryStatusFilter" aria-label="Lọc trạng thái giao thưởng">
+                <option value="all">Tất cả lượt trúng quà</option>
+                <option value="pending">Chờ trao tại quầy</option>
+                <option value="delivered">Đã trao quà</option>
+              </select>
+            </div>
+            <div class="table-scroll">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Thời gian trúng</th>
+                    <th>Khách hàng</th>
+                    <th>Mã phiếu</th>
+                    <th>Trò chơi</th>
+                    <th>Phần thưởng</th>
+                    <th>Thời gian trao</th>
+                    <th>Xác nhận</th>
+                  </tr>
+                </thead>
+                <tbody id="deliveryRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SETTINGS -->
+        <section id="view-settings" class="admin-view" hidden>
+          <div class="admin-card">
+            <div class="admin-card-head">
+              <div>
+                <h2>⚙ Cấu hình phần thưởng &amp; Tỷ lệ trúng</h2>
+                <p style="margin:4px 0 0;font-size:13px;color:var(--muted);">Áp dụng chung cho cả 5 mini game. Tổng tỷ lệ các ô phải bằng đúng 100%.</p>
+              </div>
+              <button class="btn btn-outline btn-sm" id="addPrizeBtn" type="button">＋ Thêm phần thưởng</button>
+            </div>
+
+            <div class="prize-edit-row" style="font-size:12px;font-weight:800;color:var(--muted);">
+              <span>Icon</span>
+              <span>Tên phần thưởng</span>
+              <span>Loại</span>
+              <span>Tỷ lệ (%)</span>
+              <span></span>
+            </div>
+            <div id="prizeEditorRows"></div>
+
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+              <strong id="prizeTotalLabel" style="font-size:15px;">Tổng tỷ lệ: 100%</strong>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-outline" id="resetPrizesBtn" type="button">Khôi phục mặc định</button>
+                <button class="btn btn-red" id="savePrizesBtn" type="button">Lưu cấu hình lên Supabase</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE TICKET MODAL -->
+  <div class="modal-backdrop" id="createTicketModal" hidden role="dialog" aria-modal="true" aria-labelledby="createTicketTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="createTicketTitle">🎟 Tạo phiếu lượt chơi mới</h3>
+        <button class="modal-close" id="closeCreateModal" type="button" aria-label="Đóng">×</button>
+      </div>
+
+      <form id="createTicketForm" novalidate>
+        <div class="input-group">
+          <label for="newCustomerInput">Tên khách hàng *</label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">👤</span>
+            <input id="newCustomerInput" type="text" required maxlength="100" placeholder="Ví dụ: Nguyễn Văn Minh">
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="newPinInput">Mã bảo mật PIN (4 số) *</label>
+          <div style="display:flex;gap:8px;">
+            <div class="input-wrap" style="flex:1;">
+              <span class="input-icon" aria-hidden="true">🔒</span>
+              <input id="newPinInput" type="text" required pattern="[0-9]{4}" maxlength="4" inputmode="numeric">
+            </div>
+            <button class="btn btn-outline" id="randomPinBtn" type="button">🎲 Ngẫu nhiên</button>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="newPlaysInput">Số lượt chơi ban đầu (mặc định 1 lượt / 8 lần mua)</label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">🎟</span>
+            <input id="newPlaysInput" type="number" min="1" max="20" value="1" required>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="newNoteInput">Ghi chú (tùy chọn)</label>
+          <div class="input-wrap">
+            <span class="input-icon" aria-hidden="true">📝</span>
+            <input id="newNoteInput" type="text" maxlength="120" placeholder="VD: Đủ 8 hóa đơn tháng 12">
+          </div>
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin:10px 0 14px;cursor:pointer;">
+          <input id="confirmEligibleCheckbox" type="checkbox" required style="width:18px;height:18px;">
+          <span>Đã xác nhận khách mua đủ 8 lần tại Siêu thị Đăng</span>
+        </label>
+
+        <button class="btn btn-red btn-lg btn-wide" id="createTicketSubmitBtn" type="submit">＋ Cấp phiếu lượt chơi</button>
+        <div class="status-msg" id="createTicketStatus" role="status"></div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Siêu thị Đăng — Vòng Quay May Mắn &amp; Mini Game</title>
+  <meta name="description" content="Siêu thị Đăng — Shop Đăng gì cũng có. Mua đủ 8 lần nhận ngay 1 lượt chơi Vòng quay may mắn, Bốc thăm, Rút đũa, Đua vịt và Đua ngựa.">
+  <link rel="icon" type="image/webp" href="assets/logo.webp">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Mở menu điều hướng" aria-expanded="false">☰</button>
+
+      <a class="brand" href="#top">
+        <img class="brand-logo" src="assets/logo.webp" alt="Logo Siêu thị Đăng — Shop Đăng gì cũng có">
+        <span class="brand-text">
+          <span class="brand-title">Siêu thị ĐĂNG</span>
+          <span class="brand-slogan">Shop Đăng gì cũng có</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <a class="nav-link active" href="#top">🏠 Trang chủ</a>
+        <a class="nav-link" href="#gamesSection">🎮 Mini game</a>
+        <a class="nav-link" href="#rewardsSection">🎁 Quà tặng</a>
+        <a class="nav-link" href="#rulesSection">📋 Thể lệ</a>
+        <button class="nav-link" id="soundToggle" type="button">🔊 Âm thanh</button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="conn-pill warn desktop-only" id="connPill" title="Trạng thái kết nối Supabase">Đang kiểm tra…</span>
+        <a class="btn btn-red btn-sm desktop-only" href="admin.html">⚙ Quản trị hệ thống</a>
+
+        <button class="mobile-icon-btn" id="mobileSoundBtn" type="button" aria-label="Bật hoặc tắt âm thanh">🔊</button>
+        <a class="mobile-icon-btn" href="admin.html" aria-label="Trang quản trị hệ thống">👤</a>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobileDrawer" hidden>
+      <a class="nav-link" href="#top">🏠 Trang chủ</a>
+      <a class="nav-link" href="#gamesSection">🎮 5 Mini game may mắn</a>
+      <a class="nav-link" href="#rewardsSection">🎁 Quà tặng hấp dẫn</a>
+      <a class="nav-link" href="#rulesSection">📋 Thể lệ chương trình</a>
+      <a class="nav-link" href="admin.html">⚙ Quản trị hệ thống</a>
+      <div class="conn-pill warn" id="mobileConnPill">Đang kiểm tra kết nối…</div>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="container">
+      <div class="alert-banner err" id="dbAlert" hidden></div>
+    </div>
+
+    <!-- HERO + LOGIN SECTION -->
+    <section class="hero-section" id="loginSection">
+      <div class="container hero-grid">
+        <!-- Left Copy -->
+        <div class="hero-copy">
+          <span class="hero-badge">✦ Đặc quyền khách hàng thân thiết</span>
+          <h1 class="hero-title">
+            <span class="hero-title-top">Vòng Quay</span>
+            <span class="hero-title-bottom">May Mắn</span>
+          </h1>
+          <div class="hero-ribbon">Mua đủ 8 lần – Nhận ngay 1 lượt quay!</div>
+          <p class="hero-desc">
+            Khách hàng mua sắm tại <strong>Siêu thị Đăng</strong>, tích lũy hóa đơn để nhận lượt chơi và rinh ngay nhiều phần quà thiết thực, hấp dẫn!
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+            <button class="btn btn-outline btn-sm" id="openPosterBtn" type="button">🖼 Xem poster gốc</button>
+            <a class="btn btn-gold btn-sm" href="#gamesSection">🎮 Xem 5 trò chơi</a>
+          </div>
+        </div>
+
+        <!-- Center Official Poster -->
+        <div class="hero-poster-wrap">
+          <div class="poster-frame" id="posterCard" role="button" tabindex="0" aria-label="Phóng to poster Vòng quay may mắn">
+            <img src="assets/poster.webp" alt="Poster Vòng quay may mắn Siêu thị Đăng — Mua đủ 8 lần nhận ngay 1 lượt quay">
+          </div>
+          <span class="poster-zoom-tag">🔍 Chạm để phóng to poster</span>
+        </div>
+
+        <!-- Right Customer Login Form -->
+        <div class="login-card" id="loginCard">
+          <div class="login-card-head">
+            <div class="login-avatar" aria-hidden="true">👤</div>
+            <h2>Đăng nhập để tham gia mini game và nhận quà!</h2>
+          </div>
+
+          <div class="ticket-detected" id="ticketDetected" hidden>
+            <span>✓ Đã nhận diện link lượt chơi từ shop</span>
+            <button class="ticket-clear-btn" id="clearTicketBtn" type="button">Dùng mã khác</button>
+          </div>
+
+          <form id="loginForm" novalidate>
+            <div class="input-group">
+              <label for="customerInput">Tên khách hàng hoặc Mã phiếu</label>
+              <div class="input-wrap">
+                <span class="input-icon" aria-hidden="true">👤</span>
+                <input
+                  id="customerInput"
+                  name="customer"
+                  type="text"
+                  required
+                  maxlength="100"
+                  placeholder="Tên đã đăng ký hoặc mã SD-..."
+                  autocomplete="off"
+                >
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="pinInput">Mã PIN (4 số)</label>
+              <div class="input-wrap">
+                <span class="input-icon" aria-hidden="true">🔒</span>
+                <input
+                  id="pinInput"
+                  name="pin"
+                  type="password"
+                  required
+                  inputmode="numeric"
+                  pattern="[0-9]{4}"
+                  maxlength="4"
+                  placeholder="Nhập 4 số PIN"
+                  autocomplete="off"
+                >
+                <button class="pin-toggle-btn" id="togglePinBtn" type="button" aria-label="Hiện hoặc ẩn mã PIN">👁</button>
+              </div>
+            </div>
+
+            <button class="btn btn-red btn-lg btn-wide" id="loginSubmitBtn" type="submit">
+              ▶ Bắt đầu chơi ngay ›
+            </button>
+            <div class="status-msg" id="loginStatus" role="status" aria-live="polite"></div>
+          </form>
+
+          <p class="login-hint">
+            Chưa có mã PIN? Liên hệ quầy thu ngân Siêu thị Đăng để được cấp lượt hỗ trợ!
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div class="container">
+      <!-- ACTIVE PLAYER PORTAL (SHOWN ONLY AFTER LOGIN) -->
+      <section class="player-arena" id="gameArea" hidden>
+        <!-- Customer Header Bar -->
+        <div class="player-bar">
+          <div class="player-meta">
+            <div class="player-identity-row">
+              <span class="player-avatar-badge" aria-hidden="true">👑</span>
+              <div>
+                <h2 class="player-hello" id="playerHello">Xin chào!</h2>
+                <div class="player-sub-row">
+                  <span class="ticket-code-pill" id="playerTicketMeta">Mã phiếu: —</span>
+                  <span class="privacy-note-pill">🔒 Dữ liệu riêng của bạn</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="player-badges">
+            <span class="plays-badge" id="balanceBadge">🎟 Còn 0 lượt</span>
+            <button class="btn btn-outline btn-sm" id="refreshCustomerBtn" type="button">↻ Cập nhật</button>
+            <a class="btn btn-gold btn-sm" href="#myRewardsSection">🏆 Phần thưởng của tôi</a>
+            <button class="btn btn-outline btn-sm" id="exitBtn" type="button">⇄ Đổi mã / Thoát</button>
+          </div>
+        </div>
+
+        <!-- Customer Personal Stats (Strictly Authenticated Customer Only) -->
+        <div class="customer-kpi-grid" aria-label="Thống kê tài khoản của bạn">
+          <div class="customer-kpi-card customer-kpi-card--gold">
+            <span class="customer-kpi-icon" aria-hidden="true">🎟</span>
+            <div>
+              <span class="customer-kpi-label">Lượt chơi còn lại</span>
+              <strong class="customer-kpi-val" id="statRemaining">0</strong>
+            </div>
+          </div>
+          <div class="customer-kpi-card customer-kpi-card--blue">
+            <span class="customer-kpi-icon" aria-hidden="true">🎮</span>
+            <div>
+              <span class="customer-kpi-label">Tổng lượt đã chơi</span>
+              <strong class="customer-kpi-val" id="statPlayed">0</strong>
+            </div>
+          </div>
+          <div class="customer-kpi-card customer-kpi-card--green">
+            <span class="customer-kpi-icon" aria-hidden="true">✅</span>
+            <div>
+              <span class="customer-kpi-label">Phần thưởng đã nhận</span>
+              <strong class="customer-kpi-val" id="statDelivered">0</strong>
+            </div>
+          </div>
+          <div class="customer-kpi-card customer-kpi-card--amber">
+            <span class="customer-kpi-icon" aria-hidden="true">⏳</span>
+            <div>
+              <span class="customer-kpi-label">Đang chờ nhận</span>
+              <strong class="customer-kpi-val" id="statPending">0</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Game Switcher Tabs -->
+        <div class="stage-switcher" id="stageSwitcher" role="tablist" aria-label="Chọn nhanh mini game"></div>
+
+        <!-- Stage + Prizes Panel -->
+        <div class="stage-layout">
+          <div class="stage-card" id="gameStage"></div>
+
+          <aside class="side-panel">
+            <div class="side-panel-head">
+              <h3>🎁 Cơ cấu phần thưởng</h3>
+              <span class="badge badge-amber">5 trò chung quà</span>
+            </div>
+            <div class="prize-list" id="prizeList"></div>
+
+            <div class="waiting-banner" id="waitingBanner" hidden role="status" aria-live="polite">
+              <span class="waiting-spinner" aria-hidden="true"></span>
+              <span id="waitingText">Đang xử lý lượt chơi…</span>
+            </div>
+            <div class="status-msg" id="playStatus" role="status" aria-live="polite"></div>
+
+            <div class="privacy-box">
+              <strong>🛡️ Công bằng &amp; bảo mật</strong>
+              <p>Kết quả được tính toán ngẫu nhiên trực tiếp trên máy chủ Supabase. Chỉ bạn mới xem được lịch sử và phần thưởng của phiếu này.</p>
+            </div>
+          </aside>
+        </div>
+
+        <!-- DEDICATED SECTION: PHẦN THƯỞNG CỦA TÔI -->
+        <section class="my-rewards-card" id="myRewardsSection" aria-labelledby="myRewardsTitle">
+          <div class="my-rewards-head">
+            <div>
+              <h3 id="myRewardsTitle">🏆 Phần thưởng của tôi</h3>
+              <p class="my-rewards-sub" id="myRewardsOwnerText">Lịch sử trò chơi &amp; trạng thái nhận thưởng được đồng bộ từ Supabase</p>
+            </div>
+            <div class="my-rewards-controls">
+              <div class="reward-filter-pills" id="rewardFilterPills" role="group" aria-label="Lọc phần thưởng">
+                <button class="filter-pill active" type="button" data-reward-filter="all">Tất cả</button>
+                <button class="filter-pill" type="button" data-reward-filter="pending">Đang chờ nhận</button>
+                <button class="filter-pill" type="button" data-reward-filter="delivered">Đã nhận</button>
+                <button class="filter-pill" type="button" data-reward-filter="miss">Không trúng</button>
+              </div>
+              <button class="btn btn-outline btn-sm" id="refreshRewardsBtn" type="button">↻ Đồng bộ</button>
+            </div>
+          </div>
+
+          <div class="table-scroll my-rewards-desktop">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Ngày và giờ chơi</th>
+                  <th>Tên trò chơi</th>
+                  <th>Kết quả</th>
+                  <th>Tên phần thưởng</th>
+                  <th>Trạng thái</th>
+                </tr>
+              </thead>
+              <tbody id="myRewardsTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="my-rewards-mobile" id="myRewardsMobileList"></div>
+        </section>
+      </section>
+
+      <!-- 5 MINIGAMES SHOWCASE -->
+      <section class="section-block" id="gamesSection">
+        <div class="section-heading">
+          <span aria-hidden="true" style="font-size:24px;">🎮</span>
+          <h2>Khám phá các Mini Game hấp dẫn</h2>
+        </div>
+        <div class="games-grid" id="gamesGrid"></div>
+      </section>
+
+      <!-- REWARDS SHOWCASE -->
+      <section class="rewards-strip" id="rewardsSection">
+        <div class="rewards-strip-lead">
+          <span style="font-size:42px;" aria-hidden="true">🎁</span>
+          <div>
+            <h2>Quà tặng<span>hấp dẫn đang chờ bạn!</span></h2>
+          </div>
+        </div>
+        <div class="rewards-cards">
+          <div class="reward-chip">
+            <div class="reward-chip-badge reward-chip-badge--cash">5K</div>
+            <div>
+              <strong>Tặng 5.000đ</strong>
+              <small>Phiếu quà tặng 5K</small>
+            </div>
+          </div>
+          <div class="reward-chip">
+            <div class="reward-chip-badge reward-chip-badge--oxi">Oxi</div>
+            <div>
+              <strong>Bịch bánh Oxi 10K</strong>
+              <small>Tặng kèm miễn phí ship</small>
+            </div>
+          </div>
+          <div class="reward-chip">
+            <div class="reward-chip-badge reward-chip-badge--gift">🎁</div>
+            <div>
+              <strong>Quà theo yêu cầu</strong>
+              <small>Giá trị dưới 20.000đ</small>
+            </div>
+          </div>
+          <div class="reward-chip">
+            <div class="reward-chip-badge reward-chip-badge--ship">🚚</div>
+            <div>
+              <strong>Miễn phí vận chuyển</strong>
+              <small>Phí mua hàng 100% + Oxi 10K</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOYALTY FEATURES STRIP -->
+      <section class="features-strip" aria-label="Ưu điểm chương trình">
+        <div class="feature-item">
+          <div class="feature-icon" aria-hidden="true">🛒</div>
+          <div>
+            <h3>Mua sắm tích điểm</h3>
+            <p>Mua đủ 8 lần nhận ngay 1 lượt chơi</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon" aria-hidden="true">🎮</div>
+          <div>
+            <h3>Chơi mini game</h3>
+            <p>5 trò chơi sinh động, dễ tham gia</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon" aria-hidden="true">🎁</div>
+          <div>
+            <h3>Nhận quà hấp dẫn</h3>
+            <p>Quà tặng thiết thực ngay tại quầy</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon" aria-hidden="true">🛡️</div>
+          <div>
+            <h3>Uy tín &amp; minh bạch</h3>
+            <p>Kết quả lưu trực tiếp trên Supabase</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROGRAM RULES -->
+      <section class="rules-card" id="rulesSection">
+        <h2>📋 Thể lệ chương trình Vòng Quay May Mắn</h2>
+        <ul class="rules-list">
+          <li><strong>Điều kiện tham gia:</strong> Khách hàng mua sắm tại <strong>Siêu thị Đăng</strong> đủ <strong>8 lần</strong> sẽ được quầy thu ngân cấp 1 phiếu/mã lượt chơi cùng mã PIN bảo mật 4 số.</li>
+          <li><strong>Cách đăng nhập:</strong> Nhấn trực tiếp vào đường link riêng do shop gửi, hoặc nhập <strong>Tên khách hàng / Mã phiếu</strong> kèm <strong>Mã PIN 4 số</strong> trên điện thoại hay máy tính.</li>
+          <li><strong>Quyền chọn trò chơi:</strong> Mỗi lượt chơi hợp lệ được chọn bất kỳ 1 trong 5 mini game: <em>Vòng quay may mắn, Bốc thăm may mắn, Rút đũa may mắn, Đua vịt, Đua ngựa</em>. Cả 5 trò có cùng cơ cấu giải thưởng.</li>
+          <li><strong>Cơ cấu phần thưởng chính thức:</strong> Tặng 5.000đ, Miễn phí vận chuyển (phí mua hàng 100%) + Tặng 1 bịch bánh Oxi 10K, Nhận 1 món quà theo yêu cầu dưới 20.000đ, Được chơi thêm 1 lần, hoặc Chúc bạn may mắn lần sau.</li>
+          <li><strong>Xác nhận trao quà:</strong> Phần thưởng được ghi nhận tức thì vào hệ thống. Bạn có thể theo dõi trạng thái nhận thưởng ngay tại mục <strong>Phần thưởng của tôi</strong>.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <img class="brand-logo" src="assets/logo.webp" alt="Logo Siêu thị Đăng" style="width:48px;height:48px;">
+          <div>
+            <strong>Siêu thị Đăng — Shop Đăng gì cũng có</strong>
+            <small>Chương trình tri ân khách hàng · Mua đủ 8 lần – Nhận ngay 1 lượt quay!</small>
+          </div>
+        </div>
+        <div class="footer-links">
+          <a href="#top">Trang chủ</a>
+          <a href="#gamesSection">Mini game</a>
+          <a href="#rewardsSection">Quà tặng</a>
+          <a href="#rulesSection">Thể lệ</a>
+          <a href="admin.html">Quản trị hệ thống</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© Siêu thị Đăng. Shop Đăng gì cũng có.</span>
+        <span>Đồng bộ dữ liệu thời gian thực qua Supabase</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- POSTER ZOOM MODAL -->
+  <div class="modal-backdrop" id="posterModal" hidden role="dialog" aria-modal="true" aria-labelledby="posterModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="posterModalTitle">Poster Vòng Quay May Mắn — Siêu thị Đăng</h3>
+        <button class="modal-close" id="closePosterModal" type="button" aria-label="Đóng cửa sổ">×</button>
+      </div>
+      <img src="assets/poster.webp" alt="Poster gốc Vòng Quay May Mắn Siêu thị Đăng" style="border-radius:14px;width:100%;">
+    </div>
+  </div>
+
+  <!-- CELEBRATORY REWARD RESULT DIALOG -->
+  <div class="modal-backdrop" id="resultModal" hidden role="dialog" aria-modal="true" aria-labelledby="resultModalTitle">
+    <div class="modal-card result-modal-card" id="resultModalCard">
+      <div class="result-modal-head">
+        <span class="result-modal-badge" id="resultModalBadge">🎉 Kết quả lượt chơi</span>
+        <button class="modal-close" id="closeResultModal" type="button" aria-label="Đóng thông báo kết quả">×</button>
+      </div>
+      <div class="result-modal-body">
+        <div class="result-modal-art" id="resultModalArt"></div>
+        <h3 id="resultModalTitle">Kết quả</h3>
+        <div class="result-modal-prize" id="resultModalPrize"></div>
+        <p class="result-modal-desc" id="resultModalDesc"></p>
+        <div class="result-modal-meta">
+          <span class="badge" id="resultModalStatusBadge"></span>
+          <span class="badge badge-amber" id="resultModalRemainingBadge"></span>
+        </div>
+        <div class="result-modal-actions">
+          <button class="btn btn-red btn-lg" id="resultContinueBtn" type="button">Tiếp tục</button>
+          <a class="btn btn-outline" id="resultViewRewardsBtn" href="#myRewardsSection">🏆 Xem Phần thưởng của tôi</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
+  <script src="common.js"></script>
+  <script src="player.js"></script>
+</body>
+</html>
